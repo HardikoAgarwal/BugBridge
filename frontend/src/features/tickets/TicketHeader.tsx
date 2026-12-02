@@ -1,15 +1,15 @@
 import { format, parseISO } from 'date-fns'
-import { CalendarPlus, Check, ChevronRight, Copy, History, Loader2, RotateCcw, UserPlus, type LucideIcon } from 'lucide-react'
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { CalendarPlus, ChevronRight, History, Loader2, RotateCcw, UserPlus, type LucideIcon } from 'lucide-react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { toast } from 'sonner'
 
 import { Dropdown } from '@/components/Dropdown'
-import { Chip, fill, IconButton, on, type Hue } from '@/components/ds'
+import { Chip, fill, on, type Hue } from '@/components/ds'
 import { relativeTime } from '@/lib/format'
 import { ENVIRONMENT_LABEL, PRIORITY_LABEL, SEVERITY_LABEL, STATUS_LABEL, type Priority, type Severity, type Ticket, type TicketStatus } from '@/lib/types'
 
 import { AssigneeStack } from './assignees'
+import { CopyLinkButton } from './CopyLink'
 import { PRIORITY_HUE, PRIORITY_ICON, SEVERITY_HUE, SEVERITY_ICON, STATUS_HUE, STATUS_ICON, isOpenStatus } from './ticket-ui'
 
 /** The small capital label above every fact (the same one the ticket cards in the list use). */
@@ -21,18 +21,6 @@ export function Fact({ label, children, className }: { label: string; children: 
       <dt className={FACT_LABEL}>{label}</dt>
       <dd className="mt-1.5">{children}</dd>
     </div>
-  )
-}
-
-/** A ticket's reference drawn as a barcode: decorative, but unique per reference. */
-export function Barcode({ code }: { code: string }) {
-  return (
-    <span aria-hidden className="flex h-7 items-stretch opacity-90">
-      {Array.from({ length: 26 }, (_, i) => {
-        const c = code.charCodeAt(i % code.length) + i * 7
-        return <span key={i} style={{ width: 1 + (c % 3), marginRight: 1 + ((c >> 2) % 3), background: 'currentColor' }} />
-      })}
-    </span>
   )
 }
 
@@ -83,7 +71,6 @@ export interface HeaderProps {
  * reference, the project and the reporter. On small screens the stub stacks underneath.
  */
 export function TicketHeader({ ticket: t, meId, qa, busy, frozen, actions, onMove, onPatch, onAssign }: HeaderProps) {
-  const [copied, setCopied] = useState(false)
   const open = isOpenStatus(t.status)
   const band: Hue = open ? PRIORITY_HUE[t.priority] : STATUS_HUE[t.status]
   const stub: CSSProperties = { background: `color-mix(in srgb, ${fill(band)} 24%, var(--surface))`, borderColor: `color-mix(in srgb, ${fill(band)} 65%, transparent)` }
@@ -92,16 +79,6 @@ export function TicketHeader({ ticket: t, meId, qa, busy, frozen, actions, onMov
   const multi = t.assignees.length > 1
   const moveLabel = (s: TicketStatus) => (s === 'READY_FOR_QA' && !qa && multi ? 'My part is ready' : s === 'CLOSED' && t.status === 'READY_FOR_QA' ? 'Verify & close' : STATUS_LABEL[s])
   const canEdit = qa && !frozen && !t.is_closed
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(t.key)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1500)
-    } catch {
-      toast.error('Could not copy. Select the reference and copy it manually.')
-    }
-  }
 
   return (
     <div className="relative mt-11">
@@ -171,10 +148,11 @@ export function TicketHeader({ ticket: t, meId, qa, busy, frozen, actions, onMov
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className={FACT_LABEL}>Bug</p>
-                <p className="font-mono text-xl leading-6 font-bold tracking-tight text-ink">{t.key}</p>
-                <span className="mt-2 block" style={{ color: fill(band) }}><Barcode code={t.key} /></span>
+                <div className="flex items-center gap-1">
+                  <p className="font-mono text-xl leading-6 font-bold tracking-tight text-ink">{t.key}</p>
+                  <CopyLinkButton ticketId={t.id} ticketKey={t.key} className="size-7" />
+                </div>
               </div>
-              <IconButton label={copied ? 'Copied' : `Copy ${t.key}`} icon={copied ? Check : Copy} onClick={copy} className="-mt-1 -mr-1.5 hover:bg-surface/70" />
             </div>
 
             <div className="overflow-hidden rounded-panel border border-line bg-surface shadow-[0_1px_2px_rgb(60_40_20/0.06)]">

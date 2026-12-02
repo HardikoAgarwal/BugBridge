@@ -46,6 +46,8 @@ class TicketFilter(filters.FilterSet):
     assignee = filters.CharFilter(method="filter_assignee")
     open = filters.BooleanFilter(method="filter_open")
     pending_approval = filters.BooleanFilter(method="filter_pending_approval")
+    # QA's inbox: bugs waiting on QA to review, or with a developer's question / request waiting for an answer.
+    needs_attention = filters.BooleanFilter(method="filter_needs_attention")
 
     class Meta:
         model = Ticket
@@ -63,12 +65,19 @@ class TicketFilter(filters.FilterSet):
         return qs.exclude(closed) if value else qs.filter(closed)
 
 
+def _attention_filter(self, qs, name, value):
+    pending = Exists(ApprovalRequest.objects.filter(ticket=OuterRef("pk"), state=ApprovalRequest.State.PENDING))
+    waiting = Q(status=Ticket.Status.READY_FOR_QA) | Q(pending)
+    return qs.filter(waiting) if value else qs.exclude(waiting)
+
+
 def _pending_filter(self, qs, name, value):
     pending = Exists(ApprovalRequest.objects.filter(ticket=OuterRef("pk"), state=ApprovalRequest.State.PENDING))
     return qs.filter(pending) if value else qs.filter(~pending)
 
 
 TicketFilter.filter_pending_approval = _pending_filter
+TicketFilter.filter_needs_attention = _attention_filter
 
 
 def _base():

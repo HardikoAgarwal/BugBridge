@@ -81,6 +81,7 @@ export interface TicketFilters {
   priority?: string
   open?: boolean
   pending_approval?: boolean
+  needs_attention?: boolean
   search?: string
   page?: number
   page_size?: number

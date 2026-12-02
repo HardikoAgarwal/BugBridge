@@ -1,6 +1,16 @@
 # Changelog
 
 ## Unreleased
+### Copy link, no barcode, simpler list tabs
+- The barcode is gone from the right-hand panel of bug cards and of the bug detail header. A link button now sits next to the bug key in both places and copies the full link to the bug (`<site>/tickets/<id>`); on the card it doesn't open the bug.
+- More room on the card's right panel (between the bug key and the owner box), a bigger gap between bugs in the list, and **Pick up** (developers) / **Assign** (QA) as a full-width highlighted button inside the owner box for unassigned bugs. Assigned bugs keep a small *Change* button for QA.
+- **Needs attention tab (QA and super admin):** a QA inbox on the Tickets page with the open bugs that are *ready for QA review* or have a developer's question / request (won't fix, duplicate, etc.) *waiting for an answer*. Backend filter `GET /tickets/?needs_attention=true`; 1 new test.
+- **Pick up asks first**: a confirmation dialog ("Pick up this bug?") opens from both the list card and the bug detail page before the bug is assigned to you.
+- Developers' list tabs are now **Open / Unassigned / Closed**, the same as QA (developers only see their own and unassigned bugs, so "Mine" and "All open" were the same list). Open is the default.
+
+### Ticket list: project tag in the corner
+- The project tag (key + name) moved from the top-left of each bug card to the top-right corner of the card's main part, flush against the corner (only its bottom-left is rounded) and positioned absolutely so it adds no height. On phones it stays above the title. The hanging "Yours / Up for grabs / Ready for your review" tabs were removed (the status, owner box and Assign / Pick up button already say it).
+
 ### Deploy on free hosting
 - `render.yaml` (Render blueprint for the API), `frontend/vercel.json` (SPA rewrite), and a README "Deploy" guide for Neon + Render + Vercel.
 - `manage.py ensure_admin`: on start, creates the first Super Admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD` when the database has no users (Render's free plan has no shell).

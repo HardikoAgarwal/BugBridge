@@ -131,7 +131,12 @@ export function TicketDetailPage() {
 
   const primary: { key: string; label: string; icon: LucideIcon; run: () => void; outline?: boolean }[] = []
   if (!frozen) {
-    if (!qa && !t.assignees.length && !t.is_closed) primary.push({ key: 'pick', label: 'Pick up', icon: HandHelping, run: () => pickUp.mutate() })
+    if (!qa && !t.assignees.length && !t.is_closed) primary.push({ key: 'pick', label: 'Pick up', icon: HandHelping, run: () => setConfirm({
+      title: 'Pick up this bug?',
+      description: <>You become the owner of <strong>{t.key}</strong> and the other developers on the project will see it is taken. Only QA can release it afterwards.</>,
+      confirmLabel: 'Pick up',
+      onConfirm: () => pickUp.mutate(),
+    }) })
     if (can('IN_PROGRESS')) primary.push({ key: 'start', label: t.status === 'IN_PROGRESS' ? 'Continue' : 'Start work', icon: Play, run: () => go('IN_PROGRESS') })
     if (!qa && can('READY_FOR_QA')) primary.push({ key: 'ready', label: multi ? 'My part is ready' : 'Ready for QA', icon: Send, run: () => go('READY_FOR_QA') })
     if (qa && t.status === 'READY_FOR_QA' && can('CLOSED')) primary.push({ key: 'verify', label: 'Verify & close', icon: ShieldCheck, run: () => go('CLOSED') })

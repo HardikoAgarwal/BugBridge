@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { useAuth } from '@/auth/AuthContext'
 import { EmptyState, ErrorState, SegmentedControl, Skeleton } from '@/components/ds'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog, type ConfirmOptions } from '@/components/ConfirmDialog'
 import { Dropdown } from '@/components/Dropdown'
 import { Input } from '@/components/ui/input'
 import { errorMessage } from '@/lib/api'
@@ -16,10 +17,10 @@ import { isQaSide, type Ticket } from '@/lib/types'
 import { AssignDialog } from './assignees'
 import { BugCard } from './BugCard'
 
-type View = 'mine' | 'unassigned' | 'open' | 'closed'
+type View = 'attention' | 'unassigned' | 'open' | 'closed'
 
 const VIEW_FILTERS: Record<View, TicketFilters> = {
-  mine: { assignee: 'me', open: true },
+  attention: { needs_attention: true, open: true },
   unassigned: { assignee: 'unassigned', open: true },
   open: { open: true },
   closed: { open: false },
@@ -39,12 +40,13 @@ export function TicketsPage() {
   const { user } = useAuth()
   const qc = useQueryClient()
   const qa = isQaSide(user?.role)
-  const [view, setView] = useState<View>(qa ? 'open' : 'mine')
+  const [view, setView] = useState<View>('open')
   const [projectId, setProjectId] = useState<number | ''>('')
   const [searchText, setSearchText] = useState('')
   const search = useDebounced(searchText.trim())
   const [page, setPage] = useState(1)
   const [assigning, setAssigning] = useState<Ticket | null>(null)
+  const [confirm, setConfirm] = useState<ConfirmOptions | null>(null)
 
   const filters: TicketFilters = { ...VIEW_FILTERS[view], ...(projectId ? { project: projectId } : {}), ...(search ? { search } : {}), page }
   const narrowed = !!(search || projectId)
@@ -58,9 +60,12 @@ export function TicketsPage() {
   }
   const pickUp = useMutation({ mutationFn: (t: Ticket) => ticketsApi.pickUp(t.id), onSuccess: (t) => { refresh(); toast.success(`You picked up ${t.key}`) }, onError: (e) => { toast.error(errorMessage(e)); refresh() } })
 
-  const views: { value: View; label: string }[] = qa
-    ? [{ value: 'open', label: 'Open' }, { value: 'unassigned', label: 'Unassigned' }, { value: 'mine', label: 'Assigned to me' }, { value: 'closed', label: 'Closed' }].filter((v) => v.value !== 'mine') as { value: View; label: string }[]
-    : [{ value: 'mine', label: 'Mine' }, { value: 'unassigned', label: 'Unassigned' }, { value: 'open', label: 'All open' }, { value: 'closed', label: 'Closed' }]
+  const views: { value: View; label: string }[] = [
+    { value: 'open', label: 'Open' },
+    ...(qa ? [{ value: 'attention' as const, label: 'Needs attention' }] : []),
+    { value: 'unassigned', label: 'Unassigned' },
+    { value: 'closed', label: 'Closed' },
+  ]
 
   const rows = tickets.data?.results ?? []
   const pages = Math.max(1, Math.ceil((tickets.data?.count ?? 0) / 25))
@@ -99,23 +104,28 @@ export function TicketsPage() {
       </div>
 
       {tickets.isLoading ? (
-        <div className="space-y-6" aria-busy="true" aria-label="Loading bugs">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-52 rounded-panel" />)}</div>
+        <div className="space-y-10" aria-busy="true" aria-label="Loading bugs">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-52 rounded-panel" />)}</div>
       ) : tickets.error ? (
         <ErrorState error={tickets.error} onRetry={() => tickets.refetch()} />
       ) : !rows.length ? (
         <EmptyState
           icon={Bug}
-          title={narrowed ? 'No bugs match these filters' : view === 'mine' ? 'Nothing assigned to you' : view === 'closed' ? 'No closed tickets yet' : 'No tickets here'}
-          description={narrowed ? 'Try a different search or project, or clear the filters.' : view === 'mine' ? 'Check the Unassigned tab for bugs you can pick up.' : qa ? 'Report a bug to get started.' : undefined}
+          title={narrowed ? 'No bugs match these filters' : view === 'closed' ? 'No closed tickets yet' : view === 'attention' ? 'Nothing needs you right now' : 'No tickets here'}
+          description={narrowed ? 'Try a different search or project, or clear the filters.' : view === 'attention' ? 'Bugs ready for your review, or with a developer question waiting, show up here.' : qa ? 'Report a bug to get started.' : undefined}
           action={narrowed ? <Button variant="outline" onClick={clearFilters}>Clear filters</Button> : undefined}
         />
       ) : (
         <>
-          <ul className="flex flex-col gap-6" aria-label="Bugs">
+          <ul className="flex flex-col gap-10" aria-label="Bugs">
             {rows.map((t) => (
               <BugCard
                 key={t.id} ticket={t} qa={qa} meId={user?.id} busy={pickUp.isPending}
-                onPickUp={() => pickUp.mutate(t)} onAssign={() => setAssigning(t)}
+                onPickUp={() => setConfirm({
+                  title: 'Pick up this bug?',
+                  description: <>You become the owner of <strong>{t.key}</strong> and the other developers on the project will see it is taken. Only QA can release it afterwards.</>,
+                  confirmLabel: 'Pick up',
+                  onConfirm: () => pickUp.mutate(t),
+                })} onAssign={() => setAssigning(t)}
               />
             ))}
           </ul>
@@ -129,6 +139,7 @@ export function TicketsPage() {
         </>
       )}
 
+      <ConfirmDialog options={confirm} onClose={() => setConfirm(null)} />
       <AssignDialog ticket={assigning} members={projects.data?.find((p) => p.id === assigning?.project.id)?.members ?? []} onClose={() => setAssigning(null)} />
     </div>
   )

@@ -184,3 +184,14 @@ def test_pending_approval_filter(client_for, qa, dev, project, make_ticket):
     ask(client_for(dev), t, "WONT_FIX")
     rows = client_for(qa).get("/api/v1/tickets/?pending_approval=true").data["results"]
     assert [r["id"] for r in rows] == [t.id]
+
+
+def test_needs_attention_filter(client_for, qa, dev, project, make_ticket):
+    ready = make_ticket(project, qa, assignee=dev)
+    asked = make_ticket(project, qa, assignee=dev)
+    make_ticket(project, qa)  # plain open bug: not in the inbox
+    move(client_for(dev), ready, "IN_PROGRESS")
+    assert move(client_for(dev), ready, "READY_FOR_QA").status_code == 200
+    ask(client_for(dev), asked, "WONT_FIX")
+    rows = client_for(qa).get("/api/v1/tickets/?needs_attention=true").data["results"]
+    assert {r["id"] for r in rows} == {ready.id, asked.id}
