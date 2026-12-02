@@ -64,6 +64,23 @@ cd frontend && cp .env.example .env.local && npm install && npm run dev   # http
 Log in at http://localhost:5173 with `qa@bugbridge.test` / `Passw0rd!` (also `admin@`, `maya@`, `raj@`, `lena@`).
 Demo data loads only when `AUTO_SEED_DEMO=true` (set in `docker-compose.yml`, off by default) and only if there are no bugs yet.
 
+## Deploy (free tiers: Neon + Render + Vercel)
+Order matters: database, then backend, then frontend, then tell the backend the frontend URL.
+
+1. **Neon (database).** Create a project, copy the connection string (`postgresql://...neon.tech/neondb?sslmode=require`). Keep `sslmode=require`.
+2. **Render (backend).** New > Blueprint > pick this repo (it reads `render.yaml`). Fill in:
+   - `DATABASE_URL` = the Neon string
+   - `ADMIN_EMAIL` / `ADMIN_PASSWORD` = your first Super Admin (created on first start only)
+   - `CORS_ALLOWED_ORIGINS` and `FRONTEND_URL` = put a placeholder now, set the Vercel URL in step 4
+   `SECRET_KEY` is generated for you. Migrations run on every start. Your API URL will be `https://bugbridge-api.onrender.com`.
+3. **Vercel (frontend).** Import the repo, set **Root Directory** to `frontend`, add the env var `VITE_API_URL` = the Render URL (no trailing slash), deploy. `vercel.json` makes page refreshes work.
+4. **Back on Render:** set `CORS_ALLOWED_ORIGINS` and `FRONTEND_URL` to the Vercel URL (no trailing slash, `https://`), save (it redeploys). Log in with the admin you set.
+
+Free-tier limits to know about:
+- **Render sleeps after ~15 minutes idle**; the first request takes ~30-60s to wake it. Slack reminders and the background job runner only run while it's awake.
+- **Uploaded attachments are lost on every redeploy/restart** (the free disk is temporary). For real use set the S3 variables (`AWS_STORAGE_BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_S3_ENDPOINT_URL`), e.g. Cloudflare R2 or Supabase Storage, both have free tiers.
+- Demo data: add `AUTO_SEED_DEMO=true` on Render to load the demo users and bugs on first start. Don't do this for real use (known passwords).
+
 ## Run locally
 Requirements: Python 3.12, Node 20+, Postgres 15+.
 ```bash

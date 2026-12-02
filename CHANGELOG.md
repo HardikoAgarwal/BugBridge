@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+### Deploy on free hosting
+- `render.yaml` (Render blueprint for the API), `frontend/vercel.json` (SPA rewrite), and a README "Deploy" guide for Neon + Render + Vercel.
+- `manage.py ensure_admin`: on start, creates the first Super Admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD` when the database has no users (Render's free plan has no shell).
+
 ### Demo data on first start
 - `start.sh` runs `seed_demo` when `AUTO_SEED_DEMO=true` (set in `docker-compose.yml`, off by default). `seed_demo` skips itself once bugs exist, so restarts don't duplicate anything. README has a clone-and-run quick start.
 

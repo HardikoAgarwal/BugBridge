@@ -8,6 +8,9 @@ export DJANGO_SETTINGS_MODULE="${DJANGO_SETTINGS_MODULE:-config.settings.prod}"
 
 python manage.py migrate --noinput
 
+# First admin for a fresh database (needs ADMIN_EMAIL and ADMIN_PASSWORD; skipped once any user exists).
+python manage.py ensure_admin
+
 # Demo data on first start only: seed_demo skips itself once bugs exist. Off by default, so a real
 # deployment never gets demo accounts with a known password.
 if [ "${AUTO_SEED_DEMO:-false}" = "true" ]; then
