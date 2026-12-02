@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Supabase for attachments
+- `render.yaml` lists the S3 variables (bucket, endpoint, region, keys, path-style) and the README has an "Attachments on Supabase" guide. The storage code already supported S3-compatible stores, so no backend change.
+
 ### Copy link, no barcode, simpler list tabs
 - The barcode is gone from the right-hand panel of bug cards and of the bug detail header. A link button now sits next to the bug key in both places and copies the full link to the bug (`<site>/tickets/<id>`); on the card it doesn't open the bug.
 - More room on the card's right panel (between the bug key and the owner box), a bigger gap between bugs in the list, and **Pick up** (developers) / **Assign** (QA) as a full-width highlighted button inside the owner box for unassigned bugs. Assigned bugs keep a small *Change* button for QA.

@@ -24,3 +24,16 @@ services:
         sync: false
       - key: ADMIN_NAME
         value: Admin
+      # Attachments on Supabase Storage (S3-compatible). See README "Attachments on Supabase".
+      - key: AWS_STORAGE_BUCKET_NAME   # the bucket name, e.g. bugbridge-attachments
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_S3_ENDPOINT_URL       # https://<project-ref>.storage.supabase.co/storage/v1/s3
+        sync: false
+      - key: AWS_S3_REGION_NAME        # the project's region, e.g. ap-southeast-1
+        sync: false
+      - key: AWS_S3_ADDRESSING_STYLE
+        value: path

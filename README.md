@@ -78,8 +78,22 @@ Order matters: database, then backend, then frontend, then tell the backend the 
 
 Free-tier limits to know about:
 - **Render sleeps after ~15 minutes idle**; the first request takes ~30-60s to wake it. Slack reminders and the background job runner only run while it's awake.
-- **Uploaded attachments are lost on every redeploy/restart** (the free disk is temporary). For real use set the S3 variables (`AWS_STORAGE_BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_S3_ENDPOINT_URL`), e.g. Cloudflare R2 or Supabase Storage, both have free tiers.
+- **Uploaded attachments are lost on every redeploy/restart** (the free disk is temporary). For real use store them in Supabase (next section).
 - Demo data: add `AUTO_SEED_DEMO=true` on Render to load the demo users and bugs on first start. Don't do this for real use (known passwords).
+
+## Attachments on Supabase (free tier, 1 GB)
+No code change needed: the backend uses any S3-compatible store when `AWS_STORAGE_BUCKET_NAME` is set.
+1. Supabase dashboard > create a project (any region near your Render region).
+2. **Storage > New bucket**, name it e.g. `bugbridge-attachments`, keep it **private** (files are served through short-lived signed links, 5 minutes).
+3. **Storage > S3 Connection**: copy the **Endpoint** (`https://<project-ref>.storage.supabase.co/storage/v1/s3`) and **Region**, then **New access key** and copy the Access key ID and Secret (shown once).
+4. In Render (or `backend/.env` for local) set:
+   - `AWS_STORAGE_BUCKET_NAME` = the bucket name
+   - `AWS_S3_ENDPOINT_URL` = the endpoint
+   - `AWS_S3_REGION_NAME` = the region (e.g. `ap-southeast-1`)
+   - `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` = the key pair
+   - `AWS_S3_ADDRESSING_STYLE` = `path` (already set in `render.yaml`; Supabase needs it)
+5. Redeploy and upload a file on a bug. It appears in the bucket, and the download link is a signed URL.
+Keep the secret key only in Render's environment, never in git. Files already uploaded to the local disk are not moved.
 
 ## Run locally
 Requirements: Python 3.12, Node 20+, Postgres 15+.
