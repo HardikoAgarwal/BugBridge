@@ -1,0 +1,826 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: 'Geist Variable', sans-serif;
+
+    /* shadcn / legacy names: every existing component keeps working */
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+
+    /* "Paper & Aurora" semantic tokens (docs/DESIGN.md) -> bg-canvas, bg-surface, text-ink-2, border-line, bg-lav, text-lav-ink ... */
+    --color-canvas: var(--canvas);
+    --color-surface: var(--surface);
+    --color-surface-2: var(--surface-2);
+    --color-sunken: var(--sunken);
+    --color-line: var(--line);
+    --color-line-strong: var(--line-strong);
+    --color-ink: var(--ink);
+    --color-ink-2: var(--ink-2);
+    --color-ink-3: var(--ink-3);
+    --color-violet: var(--violet);
+    --color-violet-soft: var(--violet-soft);
+    --color-brand: var(--brand);
+    --color-brand-line: var(--brand-line);
+    --color-on-brand: var(--on-brand);
+    --color-on-brand-2: var(--on-brand-2);
+    --color-ai: var(--ai);
+    --color-aurora-1: var(--aurora-1);
+    --color-aurora-2: var(--aurora-2);
+    --color-aurora-3: var(--aurora-3);
+    --color-lav: var(--lav);
+    --color-lav-line: var(--lav-line);
+    --color-lav-ink: var(--lav-ink);
+    --color-mint: var(--mint);
+    --color-mint-line: var(--mint-line);
+    --color-mint-ink: var(--mint-ink);
+    --color-peach: var(--peach);
+    --color-peach-line: var(--peach-line);
+    --color-peach-ink: var(--peach-ink);
+    --color-butter: var(--butter);
+    --color-butter-line: var(--butter-line);
+    --color-butter-ink: var(--butter-ink);
+    --color-thread: var(--thread);
+    --color-bubble: var(--bubble);
+    --color-note: var(--note);
+    --color-note-2: var(--note-2);
+    --color-note-line: var(--note-line);
+    --color-note-ink: var(--note-ink);
+    --color-note-solid: var(--note-solid);
+    --color-on-note: var(--on-note);
+    --color-rose: var(--rose);
+    --color-rose-line: var(--rose-line);
+    --color-rose-ink: var(--rose-ink);
+    --color-sky: var(--sky);
+    --color-sky-line: var(--sky-line);
+    --color-sky-ink: var(--sky-ink);
+
+    --shadow-card: var(--shadow-card-v);
+    --shadow-pop: var(--shadow-pop-v);
+    --shadow-panel: var(--shadow-panel-v);
+    --shadow-dock: var(--shadow-dock-v);
+    --shadow-aurora: var(--aurora-glow);
+
+    /* controls 10px, chips 8px, panels 14px */
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.1);
+    --radius-2xl: calc(var(--radius) * 1.3);
+    --radius-3xl: calc(var(--radius) * 1.5);
+    --radius-4xl: calc(var(--radius) * 1.7);
+    --radius-chip: 0.5rem;
+    --radius-control: 0.625rem;
+    --radius-panel: 0.875rem;
+}
+
+/* ---------------------------------------------------------------------------
+   App theme (signed-in dashboard): "Paper & Aurora".
+   Warm paper canvas, deep ink text, the landing page's pastels for state, violet for focus,
+   and a violet-cyan-pink aurora reserved for anything AI. The landing page keeps its own palette under `.lp`.
+   --------------------------------------------------------------------------- */
+:root {
+    /* surfaces */
+    --canvas: #f8f6f1;
+    --surface: #ffffff;
+    --surface-2: #f6f3ec;
+    /* the conversation well: the same warm stone as the page, a step deeper, so white and green bubbles sit on it clearly */
+    --thread: #f1ece2;
+    --bubble: #ffffff;
+    --sunken: #eeeae0;
+    /* every second table row: plain white / a second near-white in light, two blacks in dark (no colour tint) */
+    --row-alt: #f6f6f4;
+    --line: #e7e2d6;
+    --line-strong: #d2cbba;
+    /* text (ink-2 ~10:1, ink-3 >= 5:1 on every light surface) */
+    --ink: #16130f;
+    --ink-2: #433f38;
+    --ink-3: #625d54;
+    /* highlight accent (focus, selection, links, active nav): a warm emerald, deliberately not blue/violet.
+       The token keeps its old name so existing classes follow; violet/cyan/pink now belong to AI only (aurora, lav). */
+    --violet: #0b7a5c;
+    --violet-soft: #dcf1e8;
+    /* brand fill: the one large solid block of the accent (auth side panel, logo tile) and the text that sits on it.
+       on-brand is 5.3:1 and on-brand-2 is 4.6:1 on the fill, so nothing on it needs a see-through white. */
+    --brand: #0b7a5c;
+    --brand-line: rgb(255 255 255 / 0.22);
+    --on-brand: #ffffff;
+    --on-brand-2: #e2f6ee;
+    --ai: #5b3df5;
+    --aurora-1: #7c5cff;
+    --aurora-2: #22d3ee;
+    --aurora-3: #ff7ab8;
+    --aurora-glow: 0 0 0 1px rgb(124 92 255 / 0.28), 0 10px 40px -8px rgb(124 92 255 / 0.52), 0 0 56px -14px rgb(255 122 184 / 0.32);
+    --aurora-glow-strong: 0 0 0 1px rgb(124 92 255 / 0.4), 0 14px 52px -6px rgb(124 92 255 / 0.7), 0 0 64px -10px rgb(255 122 184 / 0.4);
+    /* pastel states: bg / border / foreground, each foreground >= 4.5:1 on its own bg */
+    --lav: #ece8ff;
+    --lav-line: #d4cbff;
+    --lav-ink: #3a1fc9;
+    --mint: #dff5e9;
+    --mint-line: #bfe8d2;
+    --mint-ink: #0f6b43;
+    --peach: #ffe6d6;
+    --peach-line: #ffd2b8;
+    --peach-ink: #a3400f;
+    --butter: #fff0b8;
+    --butter-line: #ffe28a;
+    --butter-ink: #7a5200;
+    /* internal notes: a warm amber of their own, kept apart from butter (warnings). note-ink is 6:1 on note, on-note 5:1 on note-solid */
+    --note: #fff8ec;
+    --note-2: #fdedd3;
+    --note-line: #f5cf96;
+    --note-ink: #8a4300;
+    --note-solid: #b35900;
+    --on-note: #ffffff;
+    --rose: #ffe3ec;
+    --rose-line: #ffc7d8;
+    --rose-ink: #b3123f;
+    --sky: #def0ff;
+    --sky-line: #bfe0ff;
+    --sky-ink: #0b5ba8;
+
+    /* shadcn mapping */
+    --background: var(--canvas);
+    --foreground: var(--ink);
+    --card: var(--surface);
+    --card-foreground: var(--ink);
+    --popover: var(--surface);
+    --popover-foreground: var(--ink);
+    --primary: var(--ink);
+    --primary-foreground: #f8f6f1;
+    --secondary: var(--surface-2);
+    --secondary-foreground: var(--ink);
+    --muted: var(--sunken);
+    --muted-foreground: var(--ink-3);
+    --accent: var(--sunken);
+    --accent-foreground: var(--ink);
+    --destructive: #c4233b;
+    --border: var(--line);
+    --input: var(--line-strong);
+    --ring: var(--violet);
+    --chart-1: #0b7a5c;
+    --chart-2: #d9890b;
+    --chart-3: #7c5cff;
+    --chart-4: #d63a64;
+    --chart-5: #2b7fbf;
+    /* solid chart fills (viz-*) and the text colour that sits on each (on-*); all pairs >= 4.5:1 */
+    --viz-mint: #0b7a5c;
+    --on-mint: #ffffff;
+    --viz-lav: #5b3df5;
+    --on-lav: #ffffff;
+    --viz-rose: #c4284f;
+    --on-rose: #ffffff;
+    --viz-peach: #c2540f;
+    --on-peach: #ffffff;
+    --viz-butter: #e8a317;
+    --on-butter: #1c1405;
+    --viz-sky: #1f6fae;
+    --on-sky: #ffffff;
+    --viz-slate: #6b665c;
+    --on-slate: #ffffff;
+    --radius: 0.625rem;
+    --sidebar: var(--surface);
+    --sidebar-foreground: var(--ink-2);
+    --sidebar-primary: var(--ink);
+    --sidebar-primary-foreground: #f8f6f1;
+    --sidebar-accent: var(--sunken);
+    --sidebar-accent-foreground: var(--ink);
+    --sidebar-border: var(--line);
+    --sidebar-ring: var(--violet);
+
+    --shadow-card-v: 0 1px 0 var(--line), 0 8px 24px -18px rgb(60 40 20 / 0.26);
+    --shadow-panel-v: 0 1px 0 var(--line), 0 12px 32px -20px rgb(60 40 20 / 0.28);
+    --shadow-pop-v: 0 18px 44px -12px rgb(60 40 20 / 0.26), 0 2px 6px rgb(60 40 20 / 0.08);
+    --shadow-dock-v: 0 10px 30px -10px rgb(60 40 20 / 0.32);
+    color-scheme: light;
+}
+
+.dark {
+    --canvas: #121110;
+    --surface: #1a1917;
+    --surface-2: #211f1c;
+    /* recessed a step below the card, so the lighter bubbles lift off it */
+    --thread: #151412;
+    --bubble: #24221f;
+    --sunken: #0c0b0a;
+    --row-alt: #232220;
+    --line: #2e2b27;
+    --line-strong: #433f38;
+    --ink: #f4efe6;
+    --ink-2: #d3cec4;
+    --ink-3: #a9a398;
+    --violet: #4fd1a1;
+    --violet-soft: rgb(79 209 161 / 0.16);
+    /* a deeper emerald, so the block sits calmly beside the dark canvas instead of glaring */
+    --brand: #0a6650;
+    --ai: #a99aff;
+    --aurora-1: #8f75ff;
+    --aurora-2: #38e0f5;
+    --aurora-3: #ff8cc4;
+    /* Dark canvas amplifies any glow, so stay well below the light-theme strength. */
+    --aurora-glow: 0 0 0 1px rgb(143 117 255 / 0.26), 0 8px 24px -10px rgb(143 117 255 / 0.3), 0 0 32px -18px rgb(255 140 196 / 0.18);
+    --aurora-glow-strong: 0 0 0 1px rgb(143 117 255 / 0.34), 0 10px 30px -8px rgb(143 117 255 / 0.4), 0 0 40px -16px rgb(255 140 196 / 0.24);
+    --lav: rgb(124 92 255 / 0.16);
+    --lav-line: rgb(124 92 255 / 0.34);
+    --lav-ink: #cfc6ff;
+    --mint: rgb(52 211 153 / 0.13);
+    --mint-line: rgb(52 211 153 / 0.3);
+    --mint-ink: #86e7bd;
+    --peach: rgb(255 138 76 / 0.14);
+    --peach-line: rgb(255 138 76 / 0.32);
+    --peach-ink: #ffb78f;
+    --butter: rgb(250 204 21 / 0.13);
+    --butter-line: rgb(250 204 21 / 0.3);
+    --butter-ink: #f6dc7d;
+    --note: rgb(245 158 11 / 0.08);
+    --note-2: rgb(245 158 11 / 0.14);
+    --note-line: rgb(245 158 11 / 0.32);
+    --note-ink: #fcc97a;
+    --note-solid: #f59e0b;
+    --on-note: #1c1405;
+    --rose: rgb(255 92 140 / 0.14);
+    --rose-line: rgb(255 92 140 / 0.32);
+    --rose-ink: #ffadc6;
+    --sky: rgb(56 160 255 / 0.14);
+    --sky-line: rgb(56 160 255 / 0.32);
+    --sky-ink: #a4d4ff;
+
+    --primary: #f4efe6;
+    --primary-foreground: #121110;
+    --destructive: #ff7a8c;
+    --input: #433f38;
+    --chart-1: #4fd1a1;
+    --chart-2: #fbbf24;
+    --chart-3: #a08cff;
+    --chart-4: #ff8cc4;
+    --chart-5: #6cb6f2;
+    --viz-mint: #4fd1a1;
+    --on-mint: #05231a;
+    --viz-lav: #a08cff;
+    --on-lav: #1a1140;
+    --viz-rose: #ff8aa8;
+    --on-rose: #3a0a18;
+    --viz-peach: #ff9a5c;
+    --on-peach: #3a1403;
+    --viz-butter: #fbbf24;
+    --on-butter: #2e2000;
+    --viz-sky: #6db7f5;
+    --on-sky: #06233f;
+    --viz-slate: #a9a398;
+    --on-slate: #1a1917;
+    --sidebar-primary: #f4efe6;
+    --sidebar-primary-foreground: #121110;
+
+    --shadow-card-v: 0 1px 0 var(--line), 0 10px 28px -16px rgb(0 0 0 / 0.6);
+    --shadow-panel-v: 0 1px 0 var(--line), 0 14px 36px -18px rgb(0 0 0 / 0.65);
+    --shadow-pop-v: 0 18px 48px -10px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.4);
+    --shadow-dock-v: 0 12px 34px -10px rgb(0 0 0 / 0.7);
+    color-scheme: dark;
+
+    /* The app uses Tailwind palette utilities (bg-red-50, text-emerald-700 ...) for badges and tints.
+       Re-map the light tints to deep translucent-looking surfaces and the dark text shades to light ones,
+       so every existing badge adapts without per-component dark variants. Solid 400-600 fills are untouched. */
+    --color-red-50: oklch(0.27 0.045 25);
+    --color-red-100: oklch(0.31 0.065 25);
+    --color-red-200: oklch(0.38 0.09 25);
+    --color-red-300: oklch(0.5 0.12 25);
+    --color-red-700: oklch(0.82 0.1 25);
+    --color-red-800: oklch(0.87 0.08 25);
+    --color-red-900: oklch(0.91 0.06 25);
+    --color-red-950: oklch(0.94 0.04 25);
+    --color-orange-50: oklch(0.27 0.045 55);
+    --color-orange-100: oklch(0.31 0.065 55);
+    --color-orange-200: oklch(0.38 0.09 55);
+    --color-orange-300: oklch(0.5 0.12 55);
+    --color-orange-700: oklch(0.82 0.1 55);
+    --color-orange-800: oklch(0.87 0.08 55);
+    --color-orange-900: oklch(0.91 0.06 55);
+    --color-orange-950: oklch(0.94 0.04 55);
+    --color-amber-50: oklch(0.27 0.045 80);
+    --color-amber-100: oklch(0.31 0.065 80);
+    --color-amber-200: oklch(0.38 0.09 80);
+    --color-amber-300: oklch(0.5 0.12 80);
+    --color-amber-700: oklch(0.82 0.1 80);
+    --color-amber-800: oklch(0.87 0.08 80);
+    --color-amber-900: oklch(0.91 0.06 80);
+    --color-amber-950: oklch(0.94 0.04 80);
+    --color-yellow-50: oklch(0.27 0.045 95);
+    --color-yellow-100: oklch(0.31 0.065 95);
+    --color-yellow-200: oklch(0.38 0.09 95);
+    --color-yellow-300: oklch(0.5 0.12 95);
+    --color-yellow-700: oklch(0.82 0.1 95);
+    --color-yellow-800: oklch(0.87 0.08 95);
+    --color-yellow-900: oklch(0.91 0.06 95);
+    --color-yellow-950: oklch(0.94 0.04 95);
+    --color-lime-50: oklch(0.27 0.045 125);
+    --color-lime-100: oklch(0.31 0.065 125);
+    --color-lime-200: oklch(0.38 0.09 125);
+    --color-lime-300: oklch(0.5 0.12 125);
+    --color-lime-700: oklch(0.82 0.1 125);
+    --color-lime-800: oklch(0.87 0.08 125);
+    --color-lime-900: oklch(0.91 0.06 125);
+    --color-lime-950: oklch(0.94 0.04 125);
+    --color-green-50: oklch(0.27 0.045 150);
+    --color-green-100: oklch(0.31 0.065 150);
+    --color-green-200: oklch(0.38 0.09 150);
+    --color-green-300: oklch(0.5 0.12 150);
+    --color-green-700: oklch(0.82 0.1 150);
+    --color-green-800: oklch(0.87 0.08 150);
+    --color-green-900: oklch(0.91 0.06 150);
+    --color-green-950: oklch(0.94 0.04 150);
+    --color-emerald-50: oklch(0.27 0.045 165);
+    --color-emerald-100: oklch(0.31 0.065 165);
+    --color-emerald-200: oklch(0.38 0.09 165);
+    --color-emerald-300: oklch(0.5 0.12 165);
+    --color-emerald-700: oklch(0.82 0.1 165);
+    --color-emerald-800: oklch(0.87 0.08 165);
+    --color-emerald-900: oklch(0.91 0.06 165);
+    --color-emerald-950: oklch(0.94 0.04 165);
+    --color-teal-50: oklch(0.27 0.045 185);
+    --color-teal-100: oklch(0.31 0.065 185);
+    --color-teal-200: oklch(0.38 0.09 185);
+    --color-teal-300: oklch(0.5 0.12 185);
+    --color-teal-700: oklch(0.82 0.1 185);
+    --color-teal-800: oklch(0.87 0.08 185);
+    --color-teal-900: oklch(0.91 0.06 185);
+    --color-teal-950: oklch(0.94 0.04 185);
+    --color-sky-50: oklch(0.27 0.045 235);
+    --color-sky-100: oklch(0.31 0.065 235);
+    --color-sky-200: oklch(0.38 0.09 235);
+    --color-sky-300: oklch(0.5 0.12 235);
+    --color-sky-700: oklch(0.82 0.1 235);
+    --color-sky-800: oklch(0.87 0.08 235);
+    --color-sky-900: oklch(0.91 0.06 235);
+    --color-sky-950: oklch(0.94 0.04 235);
+    --color-blue-50: oklch(0.27 0.045 255);
+    --color-blue-100: oklch(0.31 0.065 255);
+    --color-blue-200: oklch(0.38 0.09 255);
+    --color-blue-300: oklch(0.5 0.12 255);
+    --color-blue-700: oklch(0.82 0.1 255);
+    --color-blue-800: oklch(0.87 0.08 255);
+    --color-blue-900: oklch(0.91 0.06 255);
+    --color-blue-950: oklch(0.94 0.04 255);
+    --color-indigo-50: oklch(0.27 0.045 277);
+    --color-indigo-100: oklch(0.31 0.065 277);
+    --color-indigo-200: oklch(0.38 0.09 277);
+    --color-indigo-300: oklch(0.5 0.12 277);
+    --color-indigo-700: oklch(0.82 0.1 277);
+    --color-indigo-800: oklch(0.87 0.08 277);
+    --color-indigo-900: oklch(0.91 0.06 277);
+    --color-indigo-950: oklch(0.94 0.04 277);
+    --color-violet-50: oklch(0.27 0.045 295);
+    --color-violet-100: oklch(0.31 0.065 295);
+    --color-violet-200: oklch(0.38 0.09 295);
+    --color-violet-300: oklch(0.5 0.12 295);
+    --color-violet-700: oklch(0.82 0.1 295);
+    --color-violet-800: oklch(0.87 0.08 295);
+    --color-violet-900: oklch(0.91 0.06 295);
+    --color-violet-950: oklch(0.94 0.04 295);
+    --color-purple-50: oklch(0.27 0.045 310);
+    --color-purple-100: oklch(0.31 0.065 310);
+    --color-purple-200: oklch(0.38 0.09 310);
+    --color-purple-300: oklch(0.5 0.12 310);
+    --color-purple-700: oklch(0.82 0.1 310);
+    --color-purple-800: oklch(0.87 0.08 310);
+    --color-purple-900: oklch(0.91 0.06 310);
+    --color-purple-950: oklch(0.94 0.04 310);
+    --color-fuchsia-50: oklch(0.27 0.045 325);
+    --color-fuchsia-100: oklch(0.31 0.065 325);
+    --color-fuchsia-200: oklch(0.38 0.09 325);
+    --color-fuchsia-300: oklch(0.5 0.12 325);
+    --color-fuchsia-700: oklch(0.82 0.1 325);
+    --color-fuchsia-800: oklch(0.87 0.08 325);
+    --color-fuchsia-900: oklch(0.91 0.06 325);
+    --color-fuchsia-950: oklch(0.94 0.04 325);
+    --color-pink-50: oklch(0.27 0.045 350);
+    --color-pink-100: oklch(0.31 0.065 350);
+    --color-pink-200: oklch(0.38 0.09 350);
+    --color-pink-300: oklch(0.5 0.12 350);
+    --color-pink-700: oklch(0.82 0.1 350);
+    --color-pink-800: oklch(0.87 0.08 350);
+    --color-pink-900: oklch(0.91 0.06 350);
+    --color-pink-950: oklch(0.94 0.04 350);
+    --color-rose-50: oklch(0.27 0.045 10);
+    --color-rose-100: oklch(0.31 0.065 10);
+    --color-rose-200: oklch(0.38 0.09 10);
+    --color-rose-300: oklch(0.5 0.12 10);
+    --color-rose-700: oklch(0.82 0.1 10);
+    --color-rose-800: oklch(0.87 0.08 10);
+    --color-rose-900: oklch(0.91 0.06 10);
+    --color-rose-950: oklch(0.94 0.04 10);
+    --color-slate-50: oklch(0.25 0.02 265);
+    --color-slate-100: oklch(0.29 0.022 265);
+    --color-slate-200: oklch(0.35 0.022 265);
+    --color-slate-300: oklch(0.45 0.02 265);
+    --color-slate-400: oklch(0.62 0.02 265);
+    --color-slate-500: oklch(0.7 0.02 265);
+    --color-slate-600: oklch(0.78 0.015 265);
+    --color-slate-700: oklch(0.84 0.012 265);
+    --color-slate-800: oklch(0.89 0.01 265);
+    --color-slate-900: oklch(0.94 0.008 265);
+    --color-gray-50: oklch(0.26 0.01 265);
+    --color-zinc-50: oklch(0.26 0.01 265);
+    --color-neutral-50: oklch(0.26 0.01 265);
+    --color-gray-100: oklch(0.3 0.01 265);
+    --color-zinc-100: oklch(0.3 0.01 265);
+    --color-neutral-100: oklch(0.3 0.01 265);
+    --color-gray-200: oklch(0.36 0.01 265);
+    --color-zinc-200: oklch(0.36 0.01 265);
+    --color-neutral-200: oklch(0.36 0.01 265);
+    --color-gray-300: oklch(0.46 0.01 265);
+    --color-zinc-300: oklch(0.46 0.01 265);
+    --color-neutral-300: oklch(0.46 0.01 265);
+    --color-gray-700: oklch(0.84 0.01 265);
+    --color-zinc-700: oklch(0.84 0.01 265);
+    --color-neutral-700: oklch(0.84 0.01 265);
+    --color-gray-800: oklch(0.89 0.01 265);
+    --color-zinc-800: oklch(0.89 0.01 265);
+    --color-neutral-800: oklch(0.89 0.01 265);
+    --color-gray-900: oklch(0.94 0.01 265);
+    --color-zinc-900: oklch(0.94 0.01 265);
+    --color-neutral-900: oklch(0.94 0.01 265);
+}
+
+/* The landing page's few plain `border` classes keep their original neutral line colour. */
+.lp {
+    --border: oklch(0.915 0.005 250);
+}
+
+/* ---------------------------------------------------------------------------
+   AI surface: a 1px aurora gradient border + soft glow. `data-working` rotates the gradient and breathes the glow.
+   Use via <AiSurface> (components/ds). Static at rest; motion only while the AI is working; reduced-motion safe.
+   --------------------------------------------------------------------------- */
+@property --ai-angle {
+  syntax: '<angle>';
+  initial-value: 145deg;
+  inherits: false;
+}
+
+@keyframes ai-ring-spin {
+  to {
+    --ai-angle: 505deg;
+  }
+}
+@keyframes ai-breathe {
+  50% {
+    box-shadow: var(--aurora-glow-strong);
+  }
+}
+@keyframes ai-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@utility ai-border {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: 1px;
+    border-radius: inherit;
+    background: conic-gradient(from var(--ai-angle), var(--aurora-1), var(--aurora-2), var(--aurora-3), var(--aurora-1));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+  &[data-working='true']::before {
+    animation: ai-ring-spin 5s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &[data-working='true']::before {
+      animation: none;
+    }
+  }
+}
+
+/* Skeleton shimmer: lay it over a tinted block (bg colour + this class) for a soft light sweep. */
+@keyframes sk-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@utility sk {
+  background-image: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--surface) 65%, transparent) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: sk-shimmer 1.5s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes new-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6) translateY(6px);
+  }
+}
+
+/* Content easing in after it loads. */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@utility fade-up {
+  animation: fade-up 0.28s ease-out both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* A blurred, slowly rotating aurora behind an AI block. Put it on a wrapper (no background) around an <AiSurface>. */
+@utility ai-halo {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    z-index: -1;
+    border-radius: inherit;
+    background: conic-gradient(from var(--ai-angle), var(--aurora-1), var(--aurora-2), var(--aurora-3), var(--aurora-1));
+    filter: blur(11px);
+    opacity: 0.6;
+    animation: ai-ring-spin 7s linear infinite;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      animation: none;
+    }
+  }
+}
+
+/* Ticket cut-outs: two half-circle notches on the top and bottom edges, where the perforation between a card and its stub falls.
+   Set --stub-w on the element to the stub's width. Large screens only (the stub stacks below on small ones). */
+@utility ticket-notch {
+  @media (min-width: 1024px) {
+    -webkit-mask:
+      radial-gradient(circle 11px at calc(100% - var(--stub-w)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle 11px at calc(100% - var(--stub-w)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+    mask:
+      radial-gradient(circle 11px at calc(100% - var(--stub-w)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle 11px at calc(100% - var(--stub-w)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  }
+}
+
+@utility ai-surface {
+  background-color: var(--surface);
+  box-shadow: var(--aurora-glow);
+  /* Bold AI cards get a wider aurora ring than quiet chips / quiet surfaces. */
+  &::before {
+    padding: 2px;
+  }
+  &[data-working='true'] {
+    animation: ai-breathe 2.6s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &[data-working='true'] {
+      animation: none;
+    }
+  }
+}
+
+/* the soft moving highlight shown inside content that is still being generated */
+@utility ai-shimmer {
+  background-image: linear-gradient(90deg, var(--lav) 0%, color-mix(in oklab, var(--aurora-3) 18%, transparent) 25%, color-mix(in oklab, var(--aurora-2) 20%, transparent) 50%, var(--lav) 75%, color-mix(in oklab, var(--aurora-3) 18%, transparent) 100%);
+  background-size: 200% 100%;
+  animation: ai-shimmer 1.8s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* gradient text for AI headings and numbers */
+@utility ai-text {
+  background-image: linear-gradient(90deg, var(--aurora-1), var(--aurora-2) 55%, var(--aurora-3));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* legacy ring still used by the un-migrated composer; removed in a later phase */
+@utility ai-ring {
+  position: relative;
+  isolation: isolate;
+  padding: 2px;
+  background: conic-gradient(from var(--ai-angle), var(--aurora-1), var(--aurora-2), var(--aurora-3), var(--aurora-1));
+  animation: ai-ring-spin 6s linear infinite;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    z-index: -1;
+    border-radius: inherit;
+    background: inherit;
+    animation: inherit;
+    filter: blur(16px);
+    opacity: 0.4;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility ai-ring-still {
+  animation-play-state: paused;
+  &::before {
+    opacity: 0.15;
+  }
+}
+
+/* quiet scrollbars for panes */
+@utility scroll-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  /* number fields never show the browser's little up/down arrows; people type the number */
+  input[type='number'] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans antialiased;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  /* counts and metrics align in columns */
+  .tabular, time {
+    font-variant-numeric: tabular-nums;
+  }
+  /* one visible keyboard focus ring everywhere in the app (components that draw their own ring opt out with outline-none) */
+  :where(a, button, [role='button'], [role='tab'], [role='menuitem'], input, select, textarea, summary, [tabindex]):focus-visible:not(.lp *):not(.recharts-surface) {
+    outline: 2px solid var(--violet);
+    outline-offset: 2px;
+  }
+  /* Recharts focuses its SVG, areas and pie slices on click; the card already has an aria-label, so no green ring */
+  .recharts-wrapper :focus,
+  .recharts-wrapper :focus-visible,
+  .recharts-surface:focus,
+  .recharts-surface:focus-visible {
+    outline: none !important;
+  }
+  ::selection {
+    background: var(--violet-soft);
+  }
+}
+
+/* ---- Landing page motion + backgrounds ---- */
+@keyframes lp-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes lp-pulse-ring {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+@keyframes lp-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@utility lp-float {
+  animation: lp-float 6s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility lp-pulse-ring {
+  animation: lp-pulse-ring 1.8s ease-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    opacity: 0;
+  }
+}
+@utility lp-caret {
+  animation: lp-blink 1s steps(2) infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+
+/* ---- Landing v2 palette: full-bleed colour sections ---- */
+.lp {
+  --lp-ink: #0b0a1d;
+  --lp-ink-2: #14122e;
+  --lp-paper: #f4efe6;
+  --lp-paper-2: #ebe4d6;
+  --lp-violet: #5b3df5;
+  --lp-violet-2: #3a1fc9;
+  --lp-coral: #ff6a4d;
+  --lp-amber: #ffb340;
+  --lp-lime: #c8f560;
+  --lp-teal: #14b8a6;
+  /* tints used inside product mocks and chips */
+  --lp-muted: #4b4f6e; /* secondary text on light surfaces */
+  --lp-lav: #ece8ff;
+  --lp-lav-2: #d9d0ff;
+  --lp-mint: #dff5e9;
+  --lp-mint-2: #bfe8d2;
+  --lp-peach: #ffe6d6;
+  --lp-peach-2: #ffd2b8;
+  --lp-butter: #fff0b8;
+  --lp-butter-2: #ffe796;
+  --lp-rose: #ffe3ec;
+  --lp-rose-2: #ffc7d8;
+  --lp-sky: #def0ff;
+  --lp-sky-2: #bfe0ff;
+  /* one solid colour per full-bleed section */
+  --lp-hero: #cfe3ff;
+  --lp-features: #6a4df4;
+  --lp-demo: #ff9a6c;
+  --lp-request: #8fe3c4;
+  /* shared surface language: radii, border and shadow used by every card on the page */
+  --lp-radius: 1.75rem;
+  --lp-shadow: 0 24px 60px -30px rgba(40, 30, 110, 0.38);
+}
+@keyframes lp-ring {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: var(--ring-len);
+  }
+}
+@utility lp-focus {
+  &:focus-visible {
+    outline: 3px solid var(--lp-violet);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px #fff;
+  }
+}
