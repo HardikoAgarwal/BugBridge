@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Demo data on first start
+- `start.sh` runs `seed_demo` when `AUTO_SEED_DEMO=true` (set in `docker-compose.yml`, off by default). `seed_demo` skips itself once bugs exist, so restarts don't duplicate anything. README has a clone-and-run quick start.
+
 ### Targets, Settings and a more useful developer view
 - **Settings page** (`/settings`, QA and super admin): hours allowed per priority to pick a bug up and to hand it to QA (in working time, with "≈ N working days" hints), and two Slack reminders. Stored in the database (`apps/preferences`, `GET/PATCH /api/v1/settings/`); the old server config now only seeds the defaults. Validation: all four priorities, 0.25-1000 hours, and a more urgent priority can't get more time than a less urgent one.
 - **Reminders** (`apps/notifications/reminders.py`): a Slack message when a bug passes its hand-to-QA target (tags the developer) and when a bug has had no owner for N hours. Each goes out once per round (cleared on reopen / on assignment), skips archived projects and bugs waiting on QA. An in-process timer runs it every `REMINDER_INTERVAL_MINUTES` (default 15, 0 = off); `manage.py send_reminders` does the same from cron.

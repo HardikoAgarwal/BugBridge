@@ -24,6 +24,7 @@ services:
       ALLOWED_HOSTS: localhost,127.0.0.1
       CORS_ALLOWED_ORIGINS: http://localhost:5173
       SECURE_SSL_REDIRECT: "false"
+      AUTO_SEED_DEMO: "true"   # load demo users and bugs on first start (local only)
       # Enable live AI (optional). Without a key the app runs on rule-based triage + pre-baked demo data.
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       AI_BASE_URL: ${AI_BASE_URL:-}

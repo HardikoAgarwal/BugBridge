@@ -52,6 +52,18 @@ All planned phases are built: foundation and auth, projects and tickets, workflo
 ticket detail with chat and attachments, Slack, analytics, demo data. Not built yet: hosting
 (local demo only for now) and email notifications (Slack only by design).
 
+## Quick start (after cloning)
+**Option A, Docker (backend and database in one command).** Needs Docker Desktop.
+```bash
+git clone git@github.com:HardikoAgarwal/BugBridge.git && cd BugBridge
+docker compose up --build        # Postgres + API on http://localhost:8000, demo data loaded on first start
+cd frontend && cp .env.example .env.local && npm install && npm run dev   # http://localhost:5173
+```
+**Option B, no Docker.** Needs Python 3.12, Node 20+, Postgres 15+; the steps are under *Run locally* below.
+
+Log in at http://localhost:5173 with `qa@bugbridge.test` / `Passw0rd!` (also `admin@`, `maya@`, `raj@`, `lena@`).
+Demo data loads only when `AUTO_SEED_DEMO=true` (set in `docker-compose.yml`, off by default) and only if there are no bugs yet.
+
 ## Run locally
 Requirements: Python 3.12, Node 20+, Postgres 15+.
 ```bash

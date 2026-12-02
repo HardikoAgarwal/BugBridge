@@ -8,4 +8,10 @@ export DJANGO_SETTINGS_MODULE="${DJANGO_SETTINGS_MODULE:-config.settings.prod}"
 
 python manage.py migrate --noinput
 
+# Demo data on first start only: seed_demo skips itself once bugs exist. Off by default, so a real
+# deployment never gets demo accounts with a known password.
+if [ "${AUTO_SEED_DEMO:-false}" = "true" ]; then
+  python manage.py seed_demo
+fi
+
 exec daphne -b 0.0.0.0 -p "${PORT:-8000}" --proxy-headers config.asgi:application
