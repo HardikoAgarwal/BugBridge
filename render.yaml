@@ -6,10 +6,13 @@ services:
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     plan: free
+    region: singapore   # same region as the Neon database (ap-southeast-1); a region can't be changed later
     healthCheckPath: /health/
     envVars:
       - key: DJANGO_SETTINGS_MODULE
         value: config.settings.prod
+      - key: DB_POOL               # keep database connections open between requests (big speed-up)
+        value: "true"
       - key: SECRET_KEY
         generateValue: true
       - key: DATABASE_URL        # Neon connection string

@@ -79,12 +79,25 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
+# Under ASGI (daphne) Django opens a new database connection for every request and CONN_MAX_AGE does not help, which costs a full
+# connect + TLS + login each time (over a second when the database is in another region). DB_POOL=true keeps a small process-wide
+# psycopg pool instead. Off by default so local dev and tests behave as before.
+DB_POOL = env_bool("DB_POOL", False)
 DATABASES = {
     "default": dj_database_url.config(
         default=os.environ.get("DATABASE_URL", "postgres://localhost:5432/bugbridge"),
-        conn_max_age=60,
+        conn_max_age=0 if DB_POOL else 60,
     )
 }
+if DB_POOL:
+    DATABASES["default"]["OPTIONS"] = {
+        **DATABASES["default"].get("OPTIONS", {}),
+        # max_idle: recycle connections before the server's idle timeout (Neon suspends idle compute); Django adds its own liveness check.
+        "pool": {"min_size": 1, "max_size": int(os.environ.get("DB_POOL_MAX", "5")), "timeout": 20, "max_idle": 240},
+        # Neon's pooled endpoint (PgBouncer, transaction mode) does not keep server-side cursors or prepared statements across calls.
+        "prepare_threshold": None,
+    }
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 
 AUTH_USER_MODEL = "accounts.User"
 

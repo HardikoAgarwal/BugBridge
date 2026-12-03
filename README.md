@@ -67,7 +67,7 @@ Demo data loads only when `AUTO_SEED_DEMO=true` (set in `docker-compose.yml`, of
 ## Deploy (free tiers: Neon + Render + Vercel)
 Order matters: database, then backend, then frontend, then tell the backend the frontend URL.
 
-1. **Neon (database).** Create a project, copy the connection string (`postgresql://...neon.tech/neondb?sslmode=require`). Keep `sslmode=require`.
+1. **Neon (database).** Create a project (note its region, e.g. AWS Singapore `ap-southeast-1`), copy the connection string (`postgresql://...neon.tech/neondb?sslmode=require`). Keep `sslmode=require`.
 2. **Render (backend).** New > Blueprint > pick this repo (it reads `render.yaml`). Fill in:
    - `DATABASE_URL` = the Neon string
    - `ADMIN_EMAIL` / `ADMIN_PASSWORD` = your first Super Admin (created on first start only)
@@ -75,6 +75,11 @@ Order matters: database, then backend, then frontend, then tell the backend the 
    `SECRET_KEY` is generated for you. Migrations run on every start. Your API URL will be `https://bugbridge-api.onrender.com`.
 3. **Vercel (frontend).** Import the repo, set **Root Directory** to `frontend`, add the env var `VITE_API_URL` = the Render URL (no trailing slash), deploy. `vercel.json` makes page refreshes work.
 4. **Back on Render:** set `CORS_ALLOWED_ORIGINS` and `FRONTEND_URL` to the Vercel URL (no trailing slash, `https://`), save (it redeploys). Log in with the admin you set.
+
+**Speed tips (they matter a lot):**
+- Keep **Render and Neon in the same region** (`render.yaml` uses Singapore to match a Neon `ap-southeast-1` database; if your Neon project is elsewhere, change `region:` to match: `oregon`, `ohio`, `virginia`, `frankfurt` or `singapore`). A database in another region adds ~0.2s to every query.
+- `DB_POOL=true` (set in `render.yaml`) keeps database connections open between requests. Without it every request opens a new connection, which costs over a second on a remote database.
+- To avoid the ~1 minute wake-up after idle, point a free pinger (e.g. UptimeRobot, 5-minute interval) at `https://<your-api>/health/`.
 
 Free-tier limits to know about:
 - **Render sleeps after ~15 minutes idle**; the first request takes ~30-60s to wake it. Slack reminders and the background job runner only run while it's awake.

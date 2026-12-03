@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Faster on the hosted setup
+- A live smoke test showed every API call taking 1.7-8s: Render (US West) and Neon (Singapore) were in different regions (~0.2s per query), and under ASGI Django opened a new database connection on every request (~1.2s each, `CONN_MAX_AGE` has no effect there).
+- `DB_POOL=true` now uses a small psycopg connection pool (`psycopg[pool]`, max `DB_POOL_MAX`, default 5; off by default, so local dev and tests are unchanged). Locally a ticket list went from a new connection per request to ~0.03s.
+- `render.yaml`: `region: singapore` (matches the Neon database) and `DB_POOL=true`. README has speed tips and the keep-awake ping.
+
 ### Supabase for attachments
 - `render.yaml` lists the S3 variables (bucket, endpoint, region, keys, path-style) and the README has an "Attachments on Supabase" guide. The storage code already supported S3-compatible stores, so no backend change.
 

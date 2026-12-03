@@ -106,6 +106,8 @@ psycopg==3.3.6
     # via -r requirements.in
 psycopg-binary==3.3.6
     # via psycopg
+psycopg-pool==3.3.3
+    # via psycopg
 pycparser==3.11
     # via cffi
 pygments==2.21.0
@@ -151,6 +153,7 @@ txaio==26.6.1
 typing-extensions==4.16.0
     # via
     #   psycopg
+    #   psycopg-pool
     #   pyopenssl
     #   referencing
     #   twisted
